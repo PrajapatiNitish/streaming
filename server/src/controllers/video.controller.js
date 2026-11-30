@@ -16,6 +16,7 @@ async function videoUpload(req, res) {
 
   try {
     decode = jwt.verify(token, secretKey);
+    console.log(decode);
     res.status(202);
   } catch (err) {
     return res.status(401).json({ msg: "Unauthorized" });
@@ -54,12 +55,13 @@ async function thumbnail(req, res) {
       {
         id: randomId,
         role: "user",
+        msg: "unknown",
       },
       secretKey,
     );
-  }
 
-  res.cookie("ROLLOUT_TOKEN", token);
+    res.cookie("ROLLOUT_TOKEN", token);
+  }
 
   const randomVideos = await videoModel.aggregate([{$sample: {size: 9}}]);
 
@@ -67,7 +69,7 @@ async function thumbnail(req, res) {
 }
 
 async function watch(req, res) {
-  
+
   res.status(200).json({
     link: "https://youtube.com",
     name: "panchayat S01 E01",

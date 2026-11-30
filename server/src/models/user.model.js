@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema({
 
   isSign: {
     type: Boolean,
+    default: false,
   }
 });
 

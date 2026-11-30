@@ -4,7 +4,7 @@ import authController from "../controllers/auth.controller.js";
 const router = express.Router();
 
 //create auth routes
-router.post("/user", authController.registerUser);
-router.post("/user/login", authController.loginUser);
+router.post("/register", authController.registerUser);
+router.post("/login", authController.loginUser);
 
 export default router;

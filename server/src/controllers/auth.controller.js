@@ -21,6 +21,7 @@ async function registerUser(req, res) {
       username,
       email,
       password: hash,
+      isSign: true,
     });
 
     const token = jwt.sign(
@@ -30,7 +31,7 @@ async function registerUser(req, res) {
       process.env.JWT_SECRET,
     );
 
-    res.cookie("token", token);
+    res.cookie("SIGN_USER", token);
 
     res.status(201).json({ msg: `Welcome, ${username}` });
   } catch (err) {
@@ -61,7 +62,7 @@ async function loginUser(req, res) {
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
 
-  res.cookie("login", token);
+  res.cookie("_SECURE_LOGIN", token);
 
   res.status(200).json({ msg: `Welcome back - ${user.username.toString()}` });
 }

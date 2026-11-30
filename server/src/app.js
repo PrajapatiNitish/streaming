@@ -26,6 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 //All APIs gate
+app.use("/user", authRoute);
 app.use("/", videoRoute);
 
 app.get("/", (req, res) => {
