@@ -31,7 +31,7 @@ async function registerUser(req, res) {
       process.env.JWT_SECRET,
     );
 
-    res.cookie("SIGN_USER", token);
+    res.cookie("_SECURE_LOGIN", token);
 
     res.status(201).json({ msg: `Welcome, ${username}` });
   } catch (err) {
