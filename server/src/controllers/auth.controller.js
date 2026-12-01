@@ -1,13 +1,16 @@
 import userModel from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { createUsername } from "../middlewares/create-username.js";
 
 async function registerUser(req, res) {
-  const { username, email, password } = req.body;
+  const { name, email, password, role } = req.body;
+  role = role || "user";
+  const username = createUsername(name, email, (role = "user"));
 
   // Validate User
   const isUserExist = await userModel.findOne({
-    $or: [{ username }, { email }],
+    $or: [{ name }, { email }],
   });
 
   if (isUserExist) {
@@ -18,8 +21,10 @@ async function registerUser(req, res) {
 
   try {
     const user = await userModel.create({
+      name,
       username,
       email,
+      role,
       password: hash,
       isSign: true,
     });
