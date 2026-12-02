@@ -8,10 +8,15 @@ const secretKey = process.env.JWT_SECRET;
 
 async function videoUpload(req, res) {
   const token = req.cookies.ROLLOUT_TOKEN;
+  const logToken = req.cookies._SECURE_LOGIN;
   const decode = {};
 
   if (!token) {
     return res.status(401).json({ msg: "Unauthorized" });
+  }
+
+  if (!logToken) {
+    return res.status(401).json({ msg: "Please, Login your account" });
   }
 
   try {

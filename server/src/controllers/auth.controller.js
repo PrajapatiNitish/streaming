@@ -4,9 +4,8 @@ import bcrypt from "bcryptjs";
 import { createUsername } from "../middlewares/create-username.js";
 
 async function registerUser(req, res) {
-  const { name, email, password, role } = req.body;
-  role = role || "user";
-  const username = createUsername(name, email, (role = "user"));
+  const { name, email, password, role = "user" } = req.body;
+  const username = createUsername(name, email, role);
 
   // Validate User
   const isUserExist = await userModel.findOne({
@@ -26,7 +25,6 @@ async function registerUser(req, res) {
       email,
       role,
       password: hash,
-      isSign: true,
     });
 
     const token = jwt.sign(

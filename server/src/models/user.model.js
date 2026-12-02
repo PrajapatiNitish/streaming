@@ -28,11 +28,6 @@ const userSchema = new mongoose.Schema({
     enum: ["creator", "user"],
     default: "user",
   },
-
-  isSign: {
-    type: Boolean,
-    default: false,
-  }
 });
 
 const userModel = mongoose.model("users", userSchema);
