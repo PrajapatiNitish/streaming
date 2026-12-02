@@ -36,7 +36,7 @@ async function registerUser(req, res) {
 
     res.cookie("_SECURE_LOGIN", token);
 
-    res.status(201).json({ msg: `Welcome, ${username}` });
+    res.status(201).json({ msg: `Welcome ${name}. Your username : ${username}` });
   } catch (err) {
     res.status(500).json({ msg: "Sorry, something went wrong!" });
     throw err;
@@ -44,11 +44,9 @@ async function registerUser(req, res) {
 }
 
 async function loginUser(req, res) {
-  const { username, email, password } = req.body;
+  const { email, password } = req.body;
 
-  const user = await userModel.findOne({
-    $or: [{ email }, { username }],
-  });
+  const user = await userModel.findOne({email});
 
   if (!user) {
     return res.status(404).json({ msg: "user does not exist!" });
@@ -60,14 +58,14 @@ async function loginUser(req, res) {
   );
 
   if (!isPasswordValid) {
-    return res.status(401).json({ msg: "Password is wrong" });
+    return res.status(401).json({ msg: "Invalid Password" });
   }
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
 
   res.cookie("_SECURE_LOGIN", token);
 
-  res.status(200).json({ msg: `Welcome back - ${user.username.toString()}` });
+  res.status(200).json({ msg: `Welcome back - ${user.name.toString()}` });
 }
 
 export default { registerUser, loginUser };
