@@ -7,48 +7,47 @@ import uploadFile from "../services/imagekit.service.js";
 const secretKey = process.env.JWT_SECRET;
 
 async function videoUpload(req, res) {
-  const token = req.cookies.ROLLOUT_TOKEN;
   const logToken = req.cookies._SECURE_LOGIN;
-  const decode = {};
-
-  if (!token) {
-    return res.status(401).json({ msg: "Unauthorized" });
-  }
+  let decode = {};
 
   if (!logToken) {
     return res.status(401).json({ msg: "Please, Login your account" });
   }
 
   try {
-    decode = jwt.verify(token, secretKey);
-    console.log(decode);
-    res.status(202);
+    decode = jwt.verify(logToken, secretKey);
   } catch (err) {
     return res.status(401).json({ msg: "Unauthorized" });
   }
 
-  const { title, description, thumbnail } = req.body;
-  const userId = () => {
-    console.log(decode);
+  try {
+    const { title, description, thumbnail } = req.body;
+    const userId = decode.id;
+    const file = req.file; // get file from user using multer
+    if (!file) {
+      return res.status(400).json({ msg: "Video file is required" });
+    }
+
+    //ffmpeg -> transcoding (144p, 240p, 360p, ..., 8k)
+
+    //hls -> split into chunks
+    const result = await uploadFile(file.buffer.toString("base64")); //upload video into storage
+
+    const video = await videoModel.create({
+      //upload data into db
+      userId,
+      title,
+      description,
+      thumbnail,
+      video: result.url,
+    });
+
+    console.log(video);
+
+    res.status(201).json({ msg: "Video uploaded" });
+  } catch (res) {
+    return res.status(504).json({ msg: "oops" });
   }
-  const file = req.file; // get file from user using multer
-
-  //ffmpeg -> transcoding (144p, 240p, 360p, ..., 8k)
-
-  //hls -> split into chunks
-
-  const result = await uploadFile(file.buffer.toString("base64")); //upload video into storage
-
-  const video = await videoModel.create({
-    //upload data into db
-    userId,
-    title,
-    description,
-    thumbnail,
-    video: result.url,
-  });
-
-  res.status(201).json({ msg: "Video uploaded" });
 }
 
 async function thumbnail(req, res) {
@@ -68,13 +67,12 @@ async function thumbnail(req, res) {
     res.cookie("ROLLOUT_TOKEN", token);
   }
 
-  const randomVideos = await videoModel.aggregate([{$sample: {size: 9}}]);
+  const randomVideos = await videoModel.aggregate([{ $sample: { size: 9 } }]);
 
   res.status(200).json(randomVideos);
 }
 
 async function watch(req, res) {
-
   res.status(200).json({
     link: "https://youtube.com",
     name: "panchayat S01 E01",

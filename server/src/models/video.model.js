@@ -2,7 +2,7 @@ import { NotFoundError } from "@imagekit/nodejs";
 import mongoose from "mongoose";
 
 const videoSchema = new mongoose.Schema({
-  userid: {
+  userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "users",
     required: true,
