@@ -3,11 +3,11 @@ import imagekit from "@imagekit/nodejs";
 
 const client = new imagekit({ privateKey: process.env.IMAGEKIT_PRIVATE_KEY });
 
-async function uploadFile(file) {
+async function uploadFile(file, folder, fileName) {
     const result = await client.files.upload({
-        folder: "files/videos",
         file,
-        fileName: "video" + Date.now()
+        folder,
+        fileName,
     });
 
     return result;

@@ -21,31 +21,48 @@ async function videoUpload(req, res) {
   }
 
   try {
-    const { title, description, thumbnail } = req.body;
+    const { title, description } = req.body;
     const userId = decode.id;
-    const file = req.file; // get file from user using multer
-    if (!file) {
+    const videoFile = req.files?.video?.[0];
+    const thumbnailFile = req.files?.thumbnail?.[0]; // get file from user using multer
+    
+    if (!videoFile) {
       return res.status(400).json({ msg: "Video file is required" });
     }
 
     //ffmpeg -> transcoding (144p, 240p, 360p, ..., 8k)
 
-    //hls -> split into chunks
-    const result = await uploadFile(file.buffer.toString("base64")); //upload video into storage
+    const [videoResult, thumbResult] = await Promise.all([
+      uploadFile(
+        videoFile.buffer.toString("base64"),
+        "files/videos",
+        `video_${Date.now()}`,
+      ),
+      thumbnailFile
+        ? uploadFile(
+            thumbnailFile.buffer.toString("base64"),
+            "files/thumbnails",
+            `thumb_${Date.now()}`,
+          )
+        : Promise.resolve(null),
+    ]);
+
+    const thumbnail = thumbResult?.url ?? `${videoResult.url}/ik-thumbnail.jpg`;
 
     const video = await videoModel.create({
       //upload data into db
       userId,
       title,
       description,
-      thumbnail,
-      video: result.url,
+      thumbnail: thumbnail,
+      video: videoResult.url,
     });
 
     console.log(video);
 
     res.status(201).json({ msg: "Video uploaded" });
-  } catch (res) {
+  } catch (err) {
+    console.log(err);
     return res.status(504).json({ msg: "oops" });
   }
 }
