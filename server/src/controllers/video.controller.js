@@ -67,26 +67,10 @@ async function videoUpload(req, res) {
   }
 }
 
-async function thumbnail(req, res) {
-  let token = req.cookies.token;
-  const randomId = randomUUID();
-
-  if (!token) {
-    token = jwt.sign(
-      {
-        id: randomId,
-        role: "user",
-        msg: "unknown",
-      },
-      secretKey,
-    );
-
-    res.cookie("ROLLOUT_TOKEN", token);
-  }
-
-  const randomVideos = await videoModel.aggregate([{ $sample: { size: 9 } }]);
-
-  res.status(200).json(randomVideos);
+async function getVideo(req, res) {
+  const getVideos = await videoModel.aggregate([{ $sample: { size: 9 } }]);
+  
+  res.status(200).json(getVideos);
 }
 
 async function watch(req, res) {
@@ -98,4 +82,4 @@ async function watch(req, res) {
   });
 }
 
-export { videoUpload, thumbnail, watch };
+export { videoUpload, getVideo, watch };

@@ -1,8 +1,8 @@
 import express from "express";
 import {
   videoUpload,
-  thumbnail,
   watch,
+  getVideo,
 } from "../controllers/video.controller.js";
 import multer from "multer";
 
@@ -22,7 +22,7 @@ router.post(
   videoUpload,
 );
 
-router.get("/", thumbnail);
+router.get("/", getVideo);
 
 router.get("/watch/:id", watch);
 
