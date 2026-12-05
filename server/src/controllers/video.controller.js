@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import videoModel from "../models/video.model.js";
 import userModel from "../models/user.model.js";
-import { randomUUID } from "node:crypto";
+// import { randomUUID } from "node:crypto";
 import uploadFile from "../services/imagekit.service.js";
 
 const secretKey = process.env.JWT_SECRET;
@@ -25,7 +25,7 @@ async function videoUpload(req, res) {
     const userId = decode.id;
     const videoFile = req.files?.video?.[0];
     const thumbnailFile = req.files?.thumbnail?.[0]; // get file from user using multer
-    
+
     if (!videoFile) {
       return res.status(400).json({ msg: "Video file is required" });
     }
@@ -68,8 +68,11 @@ async function videoUpload(req, res) {
 }
 
 async function getVideo(req, res) {
-  const getVideos = await videoModel.aggregate([{ $sample: { size: 9 } }]);
-  
+   const getVideos = await videoModel.aggregate([
+     { $sample: { size: 9 } },
+     { $project: { _id: 1, title: 1, thumbnail: 1 } },
+   ]);
+
   res.status(200).json(getVideos);
 }
 
