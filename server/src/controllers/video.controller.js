@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import videoModel from "../models/video.model.js";
-import userModel from "../models/user.model.js";
-// import { randomUUID } from "node:crypto";
+// import userModel from "../models/user.model.js";
 import uploadFile from "../services/imagekit.service.js";
+import mongoose, { Mongoose } from "mongoose";
 
 const secretKey = process.env.JWT_SECRET;
 
@@ -68,21 +68,37 @@ async function videoUpload(req, res) {
 }
 
 async function getVideo(req, res) {
-   const getVideos = await videoModel.aggregate([
-     { $sample: { size: 9 } },
-     { $project: { _id: 1, title: 1, thumbnail: 1 } },
-   ]);
+  const getVideos = await videoModel.aggregate([
+    { $sample: { size: 9 } },
+    { $project: { _id: 1, title: 1, thumbnail: 1 } },
+  ]);
 
   res.status(200).json(getVideos);
 }
 
 async function watch(req, res) {
-  res.status(200).json({
-    link: "https://youtube.com",
-    name: "panchayat S01 E01",
-    description:
-      "Lorem, ipsum dolor sit amet consectetur adipisicing elit. Consequuntur facere enim voluptas nesciunt unde quos ut blanditiis ipsum temporibus impedit quisquam eveniet in minima, nam nulla? Quam eum voluptas ipsa.",
-  });
+  try {
+    const { id } = req.param;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ msg: "Invalid video id" });
+    }
+
+    const video = await videoModel.findById(id);
+    if (!video) {
+      res.status(404).json({ msg: "Video not found" });
+    }
+
+    return res.status(200).json({
+      _id: video._id,
+      title: video.title,
+      description: video.description,
+      video: video.video,
+      streamUrl: `${video.video}/ik-master.m3u8?tr=sr-360_480_720`,
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ msg: "Failed to laod video" });
+  }
 }
 
 export { videoUpload, getVideo, watch };
