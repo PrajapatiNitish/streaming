@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import videoModel from "../models/video.model.js";
 // import userModel from "../models/user.model.js";
 import uploadFile from "../services/imagekit.service.js";
-import mongoose, { Mongoose } from "mongoose";
+import mongoose from "mongoose";
 
 const secretKey = process.env.JWT_SECRET;
 
@@ -78,14 +78,14 @@ async function getVideo(req, res) {
 
 async function watch(req, res) {
   try {
-    const { id } = req.param;
-    if (!mongoose.isObjectIdOrHexString(id)) {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ msg: "Invalid video id" });
     }
 
     const video = await videoModel.findById(id);
     if (!video) {
-      res.status(404).json({ msg: "Video not found" });
+      return res.status(404).json({ msg: "Video not found" });
     }
 
     return res.status(200).json({
@@ -97,7 +97,7 @@ async function watch(req, res) {
     });
   } catch (err) {
     console.log(err);
-    return res.status(500).json({ msg: "Failed to laod video" });
+    return res.status(500).json({ msg: "Failed to load video" });
   }
 }
 
