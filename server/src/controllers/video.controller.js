@@ -3,6 +3,8 @@ import videoModel from "../models/video.model.js";
 // import userModel from "../models/user.model.js";
 import uploadFile from "../services/imagekit.service.js";
 import mongoose from "mongoose";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const secretKey = process.env.JWT_SECRET;
 
@@ -25,12 +27,19 @@ async function videoUpload(req, res) {
     const userId = decode.id;
     const videoFile = req.files?.video?.[0];
     const thumbnailFile = req.files?.thumbnail?.[0]; // get file from user using multer
+    const streamDir = path.join("uploads", "streams", videoId.toString());
 
     if (!videoFile) {
       return res.status(400).json({ msg: "Video file is required" });
     }
 
-    //ffmpeg -> transcoding (144p, 240p, 360p, ..., 8k)
+    await Promise.all([
+      fs.mkdir(path.join(streamDir, "144p"), { recursive: true }),
+      fs.mkdir(path.join(streamDir, "240p"), { recursive: true }),
+      fs.mkdir(path.join(streamDir, "360p"), { recursive: true }),
+      fs.mkdir(path.join(streamDir, "720p"), { recursive: true }),
+      fs.mkdir(path.join(streamDir, "1080p"), { recursive: true }),
+    ]);
 
     const [videoResult, thumbResult] = await Promise.all([
       uploadFile(

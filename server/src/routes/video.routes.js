@@ -5,9 +5,27 @@ import {
   getVideo,
 } from "../controllers/video.controller.js";
 import multer from "multer";
+import fs from "node:fs";
+import path from "node:path";
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const folder =
+      file.fieldname === "thumbnail"
+        ? "uploads/thumbnails"
+        : "upload/originals";
+
+    fs.mkdirsync(folder, { recursive: true });
+    cb(null, folder);
+  },
+  filename: (req, file, cd) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `${file.fieldname}_${Date.now}${ext}`);
+  },
+});
 
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage,
 });
 
 const router = express.Router();
