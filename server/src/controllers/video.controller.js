@@ -33,6 +33,7 @@ async function videoUpload(req, res) {
       return res.status(400).json({ msg: "Video file is required" });
     }
 
+    //Creates different types file
     await Promise.all([
       fs.mkdir(path.join(streamDir, "144p"), { recursive: true }),
       fs.mkdir(path.join(streamDir, "240p"), { recursive: true }),
