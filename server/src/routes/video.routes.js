@@ -13,14 +13,14 @@ const storage = multer.diskStorage({
     const folder =
       file.fieldname === "thumbnail"
         ? "uploads/thumbnails"
-        : "upload/originals";
+        : "uploads/originals";
 
-    fs.mkdirsync(folder, { recursive: true });
+    fs.mkdirSync(folder, { recursive: true });
     cb(null, folder);
   },
   filename: (req, file, cd) => {
     const ext = path.extname(file.originalname);
-    cb(null, `${file.fieldname}_${Date.now}${ext}`);
+    cd(null, `${file.fieldname}_${Date.now()}${ext}`);
   },
 });
 

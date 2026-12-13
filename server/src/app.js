@@ -24,6 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 
 //use packages
 app.use(cookieParser());
+app.use("/uploads", express.static("uploads"));
 
 //All APIs gate
 app.use("/user", authRoute);
