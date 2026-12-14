@@ -1,9 +1,12 @@
 import jwt from "jsonwebtoken";
 import videoModel from "../models/video.model.js";
 // import userModel from "../models/user.model.js";
-import uploadFile from "../services/imagekit.service.js";
+// import uploadFile from "../services/imagekit.service.js";
+import {
+  generateThumbnail,
+  transcodeToHLS,
+} from "../services/ffmpeg.service.js";
 import mongoose from "mongoose";
-import fs from "node:fs/promises";
 import path from "node:path";
 
 const secretKey = process.env.JWT_SECRET;
@@ -25,6 +28,7 @@ async function videoUpload(req, res) {
   try {
     const { title, description } = req.body;
     const userId = decode.id;
+    const videoId = new mongoose.Types.ObjectId();
     const videoFile = req.files?.video?.[0];
     const thumbnailFile = req.files?.thumbnail?.[0]; // get file from user using multer
     const streamDir = path.join("uploads", "streams", videoId.toString());
@@ -33,57 +37,62 @@ async function videoUpload(req, res) {
       return res.status(400).json({ msg: "Video file is required" });
     }
 
-    //Creates different types file
-    await Promise.all([
-      fs.mkdir(path.join(streamDir, "144p"), { recursive: true }),
-      fs.mkdir(path.join(streamDir, "240p"), { recursive: true }),
-      fs.mkdir(path.join(streamDir, "360p"), { recursive: true }),
-      fs.mkdir(path.join(streamDir, "720p"), { recursive: true }),
-      fs.mkdir(path.join(streamDir, "1080p"), { recursive: true }),
-    ]);
+    await transcodeToHLS(videoFile.path, streamDir);
 
-    const [videoResult, thumbResult] = await Promise.all([
-      uploadFile(
-        videoFile.buffer.toString("base64"),
-        "files/videos",
-        `video_${Date.now()}`,
-      ),
-      thumbnailFile
-        ? uploadFile(
-            thumbnailFile.buffer.toString("base64"),
-            "files/thumbnails",
-            `thumb_${Date.now()}`,
-          )
-        : Promise.resolve(null),
-    ]);
+    let thumbnailUrl;
+    if (thumbnailFile) {
+      thumbnailUrl = `/uploads/thumbnails/${thumbnailFile.filename}`;
+    } else {
+      const thumbFilename = `thumbnail_${Date.now()}.jpg`;
+      const thumbPath = path.join("uploads", "thumbnails", thumbFilename);
+      await generateThumbnail(videoFile.path, thumbPath);
+      thumbnailUrl = `/uploads/thumbnails/${thumbFilename}`;
+    }
 
-    const thumbnail = thumbResult?.url ?? `${videoResult.url}/ik-thumbnail.jpg`;
+    const videoUrl = `/uploads/streams/${videoId.toString()}/master.m3u8`;
 
     const video = await videoModel.create({
       //upload data into db
+      _id: videoId,
       userId,
       title,
       description,
-      thumbnail: thumbnail,
-      video: videoResult.url,
+      thumbnail: thumbnailUrl,
+      video: videoUrl,
     });
 
     console.log(video);
 
-    res.status(201).json({ msg: "Video uploaded" });
+    res.status(201).json({ msg: "Video uploaded", video });
   } catch (err) {
     console.log(err);
-    return res.status(504).json({ msg: "oops" });
+    return res.status(500).json({ msg: "Video processing failed" });
   }
 }
 
-async function getVideo(req, res) {
-  const getVideos = await videoModel.aggregate([
-    { $sample: { size: 9 } },
-    { $project: { _id: 1, title: 1, thumbnail: 1 } },
-  ]);
+function toAbsoluteUrl(req, url) {
+  if (!url) return null;
+  if (url.startsWith("http")) return url;
+  return `${req.protocol}://${req.get("host")}${url}`;
+}
 
-  res.status(200).json(getVideos);
+async function getVideo(req, res) {
+  try {
+    const videos = await videoModel.aggregate([
+      { $sample: { size: 9 } },
+      { $project: { _id: 1, title: 1, thumbnail: 1 } },
+    ]);
+
+    const formatted = videos.map((v) => ({
+      ...v,
+      thumbnail: toAbsoluteUrl(req, v.thumbnail),
+    }));
+
+    res.status(200).json(formatted);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ msg: "Failed to fetch videos" });
+  }
 }
 
 async function watch(req, res) {
@@ -102,8 +111,9 @@ async function watch(req, res) {
       _id: video._id,
       title: video.title,
       description: video.description,
-      video: video.video,
-      streamUrl: `${video.video}/ik-master.m3u8?tr=sr-360_480_720`,
+      thumbnail: toAbsoluteUrl(req, video.thumbnail),
+      video: toAbsoluteUrl(req, video.video),
+      streamUrl: toAbsoluteUrl(req, video.video),
     });
   } catch (err) {
     console.log(err);
