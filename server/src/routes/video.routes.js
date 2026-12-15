@@ -18,9 +18,9 @@ const storage = multer.diskStorage({
     fs.mkdirSync(folder, { recursive: true });
     cb(null, folder);
   },
-  filename: (req, file, cd) => {
+  filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
-    cd(null, `${file.fieldname}_${Date.now()}${ext}`);
+    cb(null, `${file.fieldname}_${Date.now()}${ext}`);
   },
 });
 
