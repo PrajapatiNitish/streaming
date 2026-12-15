@@ -1,26 +1,115 @@
 import api from "../../api/axios.js";
 import videosstyle from "./GetVideos.module.css";
 import Banner from "../../components/Banner/Banner.jsx";
-import PlayVideo from "../../components/PlayVideo/PlayVideo.jsx";
 import Error from "../../components/Error/Error.jsx";
-import { useState, useEffect } from "react";
-import Upload from "../Upload/Upload.jsx"
+import { useState, useEffect, useRef, useCallback } from "react";
 
 export default function GetVideos() {
   const [thumbnails, setThumbnail] = useState([]);
+  const [errorStatus, setErrorStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
 
-  // useEffect(() => {
-    
-  // });
+  const bottomRef = useRef(null);
+  const isFetchingRef = useRef(false);
+  const idsRef = useRef([]);
+  const mountedRef = useRef(true);
+
+  const fetchVideos = useCallback(() => {
+    if (isFetchingRef.current || !hasMore) return;
+    isFetchingRef.current = true;
+    setLoading(true);
+    setErrorMessage("");
+
+    const exclude = idsRef.current.join(",");
+    api
+      .get("/", {
+        params: exclude ? { exclude } : undefined,
+        timeout: 10000,
+      })
+      .then((res) => {
+        if (!mountedRef.current) return;
+        const incoming = res.data;
+        if (!incoming.length) {
+          setHasMore(false);
+          return;
+        }
+
+        setThumbnail((prev) => {
+          const existingIds = new Set(prev.map((v) => v._id));
+          const uniqueNew = incoming.filter((v) => !existingIds.has(v._id));
+          const next = [...prev, ...uniqueNew];
+          idsRef.current = next.map((v) => v._id);
+          return next;
+        });
+      })
+      .catch((err) => {
+        if (!mountedRef.current) return;
+        if (err.code === "ECONNABORTED") {
+          setErrorMessage("Your internet is slow. Please try again.");
+        } else if (idsRef.current.length === 0) {
+          setErrorStatus(err.response?.status ?? 500);
+        } else {
+          setErrorMessage("Something went wrong while loading more videos.");
+        }
+      })
+      .finally(() => {
+        isFetchingRef.current = false;
+        if (mountedRef.current) setLoading(false);
+      });
+  }, [hasMore]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    fetchVideos();
+
+    return () => {
+      mountedRef.current = false;
+      isFetchingRef.current = false;
+    };
+  }, [fetchVideos]);
+
+  useEffect(() => {
+    const sentinel = bottomRef.current;
+    if (!sentinel || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          fetchVideos();
+        }
+      },
+      { rootMargin: "100px" },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [fetchVideos, hasMore, thumbnails.length]);
+
+  if (errorStatus && thumbnails.length === 0) {
+    return <Error status={errorStatus} />;
+  }
 
   return (
     <div id={videosstyle.videos_container}>
       <div id={videosstyle.videos_subcontainer}>
-        {thumbnails.map(({ key, name, thumbnail }) => {
-          return <Banner key={key} videoname={name} thumbnail={thumbnail} />;
+        {thumbnails.map(({ _id, title, thumbnail }) => {
+          return <Banner key={_id} videoname={title} thumbnail={thumbnail} />;
         })}
-
       </div>
+      <div ref={bottomRef} style={{ height: "1px" }} />
+      {loading && (
+        <p style={{ textAlign: "center", padding: "1rem" }}>
+          Loading more videos...
+        </p>
+      )}
+      {errorMessage && (
+        <div style={{ textAlign: "center", padding: "1rem" }}>
+          <p>{errorMessage}</p>
+          <button onClick={fetchVideos}>Retry</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -78,10 +78,24 @@ function toAbsoluteUrl(req, url) {
 
 async function getVideo(req, res) {
   try {
-    const videos = await videoModel.aggregate([
+    const rawExclude = req.query.exclude;
+    const excludeIds = rawExclude
+      ? String(rawExclude)
+          .split(",")
+          .filter((id) => mongoose.isValidObjectId(id))
+          .map((id) => new mongoose.Types.ObjectId(id))
+      : [];
+
+    const pipeline = [];
+    if (excludeIds.length > 0) {
+      pipeline.push({ $match: { _id: { $nin: excludeIds } } });
+    }
+    pipeline.push(
       { $sample: { size: 9 } },
       { $project: { _id: 1, title: 1, thumbnail: 1 } },
-    ]);
+    );
+
+    const videos = await videoModel.aggregate(pipeline);
 
     const formatted = videos.map((v) => ({
       ...v,
