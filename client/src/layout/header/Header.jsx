@@ -22,10 +22,6 @@ function Header() {
 
   ];
 
-  function getvideos() {
-    console.log("All video fetched!")
-  };
-
   return (
     <div id={headerstyle.globalheader}>
       <nav id={headerstyle.globalnav}>
