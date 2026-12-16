@@ -91,7 +91,7 @@ async function getVideo(req, res) {
       pipeline.push({ $match: { _id: { $nin: excludeIds } } });
     }
     pipeline.push(
-      { $sample: { size: 9 } },
+      { $sample: { size: 6 } },
       { $project: { _id: 1, title: 1, thumbnail: 1 } },
     );
 
