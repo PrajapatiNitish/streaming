@@ -4,21 +4,22 @@ function Header() {
   const navname = [
     {
       key: 1,
+      name: "About",
+      link: "./About",
+    },
+
+    {
+      key: 2,
       name: "Upload",
       link: "./upload",
     },
 
     {
-      key: 2,
+      key: 3,
       name: "Sign-up",
       link: "./sign-in",
     },
 
-    {
-      key: 3,
-      name: "About",
-      link: "./About",
-    },
   ];
 
   function getvideos() {
