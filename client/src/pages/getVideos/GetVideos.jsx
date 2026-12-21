@@ -4,16 +4,20 @@ import Banner from "../../components/Banner/Banner.jsx";
 import Error from "../../components/Error/Error.jsx";
 import { useState, useEffect, useRef, useCallback } from "react";
 
+let cachedVideos = [];
+let cachedHasMore = true;
+let cachedScrollY = 0;
+
 export default function GetVideos() {
-  const [thumbnails, setThumbnail] = useState([]);
+  const [thumbnails, setThumbnail] = useState(cachedVideos);
   const [errorStatus, setErrorStatus] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(cachedHasMore);
 
   const bottomRef = useRef(null);
   const isFetchingRef = useRef(false);
-  const idsRef = useRef([]);
+  const idsRef = useRef(cachedVideos.map((v) => v._id));
   const mountedRef = useRef(true);
 
   const fetchVideos = useCallback(() => {
@@ -32,6 +36,7 @@ export default function GetVideos() {
         if (!mountedRef.current) return;
         const incoming = res.data;
         if (!incoming.length) {
+          cachedHasMore = false;
           setHasMore(false);
           return;
         }
@@ -40,6 +45,7 @@ export default function GetVideos() {
           const existingIds = new Set(prev.map((v) => v._id));
           const uniqueNew = incoming.filter((v) => !existingIds.has(v._id));
           const next = [...prev, ...uniqueNew];
+          cachedVideos = next;
           idsRef.current = next.map((v) => v._id);
           return next;
         });
@@ -69,11 +75,21 @@ export default function GetVideos() {
 
   useEffect(() => {
     mountedRef.current = true;
-    fetchVideos();
+    if (cachedVideos.length === 0) {
+      fetchVideos();
+    } else if (cachedScrollY > 0) {
+      window.scrollTo(0, cachedScrollY);
+    }
+
+    const handleScroll = () => {
+      cachedScrollY = window.scrollY;
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       mountedRef.current = false;
       isFetchingRef.current = false;
+      window.removeEventListener("scroll", handleScroll);
     };
   }, [fetchVideos]);
 
