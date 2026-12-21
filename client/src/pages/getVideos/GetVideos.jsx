@@ -45,6 +45,13 @@ export default function GetVideos() {
         });
       })
       .catch((err) => {
+        console.error("Video request failed", {
+          message: err.message,
+          code: err.code,
+          url: err.config?.url,
+          baseURL: err.config?.baseURL,
+          status: err.response?.status,
+        });
         if (!mountedRef.current) return;
         if (err.code === "ECONNABORTED") {
           setErrorMessage("Your internet is slow. Please try again.");
@@ -95,17 +102,17 @@ export default function GetVideos() {
     <div id={videosstyle.videos_container}>
       <div id={videosstyle.videos_subcontainer}>
         {thumbnails.map(({ _id, title, thumbnail }) => {
-          return <Banner key={_id} videoname={title} thumbnail={thumbnail} />;
+          return <Banner key={_id} videoId={_id} videoname={title} thumbnail={thumbnail} />;
         })}
       </div>
-      <div ref={bottomRef} style={{ height: "1px" }} />
+      <div id={videosstyle.loading_container} ref={bottomRef}/>
       {loading && (
-        <p style={{ textAlign: "center", padding: "1rem" }}>
+        <p id={videosstyle.loading_msg}>
           Loading more videos...
         </p>
       )}
       {errorMessage && (
-        <div style={{ textAlign: "center", padding: "1rem" }}>
+        <div id={videosstyle.error_msg}>
           <p>{errorMessage}</p>
           <button onClick={fetchVideos}>Retry</button>
         </div>

@@ -1,6 +1,10 @@
 #videos_container {
   width: var(--container-width);
-  justify-items: center;
+  align-items: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 
   position: relative;
   top: 5rem;
@@ -10,8 +14,21 @@
   width: var(--global-width);
   padding: var(--global-padding);
 
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
 
-  display: flex;
-  flex-wrap: wrap;
+#loading_container {
+  height: 1px;
+}
+
+#loading_msg {
+  text-align: center;
+  padding: 1rem;
+}
+
+#error_msg {
+  text-align: center;
+  padding: 1rem;
 }
