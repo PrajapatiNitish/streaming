@@ -13,7 +13,7 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<GetVideos />} />
         <Route path="/upload" element={<Upload />} />
-        <Route path="/watch/:id" element={<PlayVideo />} />
+        <Route path="/watch" element={<PlayVideo />} />
       </Routes>
     );
 }

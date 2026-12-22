@@ -5,7 +5,7 @@ import { Link } from "react-router";
 
 export default function Banner({ videoId, videoname, thumbnail }) {
   return (
-    <Link to={`/watch/${videoId}`} id={bannerstyle.banner_container}>
+    <Link to={`/watch?v=${videoId}`} id={bannerstyle.banner_container}>
       <Thumbnail thumbnail={thumbnail} />
 
       <Description videoname={videoname} />
