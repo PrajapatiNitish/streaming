@@ -111,7 +111,7 @@ async function getVideo(req, res) {
 
 async function watch(req, res) {
   try {
-    const { id } = req.params;
+    const { v: id } = req.query;
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ msg: "Invalid video id" });
     }

@@ -42,6 +42,6 @@ router.post(
 
 router.get("/", getVideo);
 
-router.get("/watch/:id", watch);
+router.get("/watch", watch);
 
 export default router;
