@@ -1,7 +1,9 @@
 #playvideo_container {
   width: var(--global-width);
   margin: 0 auto;
-  padding: 5.5rem 0 2rem;
+  position: relative;
+  top: 5rem;
+  
   display: flex;
   align-items: flex-start;
   gap: 20px;
