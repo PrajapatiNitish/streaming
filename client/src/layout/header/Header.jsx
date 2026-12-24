@@ -1,4 +1,5 @@
 import headerstyle from "./Header.module.css";
+import {Link} from "react-router";
 
 function Header() {
   const navname = [
@@ -27,7 +28,7 @@ function Header() {
       <nav id={headerstyle.globalnav}>
         <div id={headerstyle.globalnav_content}>
           <h1 id={headerstyle.globalnav_head}>
-            <a href="/">
+            <Link to="/">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 9.300000190734863 182.10000610351562 42.20000076293945"
@@ -41,7 +42,7 @@ function Header() {
                   </g>
                 </g>
               </svg>
-            </a>
+            </Link>
           </h1>
           <ul id={headerstyle.globalnav_list}>
             {navname.map(({ key, name, link }) => {
